@@ -1,55 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
   FirebaseAuth auth = FirebaseAuth.instance;
-
-  ///
-  ///
-  final List<String> scopes = ['email', 'profile'];
-  bool isGoogleInitialized = false;
-
-  // Google Auth Initialization
-
-  Future<void> ensureInitialized() async {
-    if (!isGoogleInitialized) {
-      await GoogleSignIn.instance.initialize();
-      isGoogleInitialized =
-          true; // was never set — kept re-initializing every call
-    }
-  }
-
-  Future<void> signInwithGoogle() async {
-    try {
-      await ensureInitialized();
-
-      final GoogleSignInAccount? account = await GoogleSignIn.instance
-          .authenticate();
-      if (account == null) throw 'Sign-in cancelled';
-
-      final GoogleSignInAuthentication googleAuth =
-          await account.authentication;
-
-      // Extract v7+ Authorization for accessToken
-      final GoogleSignInClientAuthorization? authorization = await account
-          .authorizationClient
-          .authorizationForScopes(scopes);
-
-      final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: authorization?.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      final UserCredential userCredential = await auth.signInWithCredential(
-        credential,
-      );
-    } on FirebaseAuthException catch (e) {
-      throw e.message ?? 'Google sign-in failed. Please try again.';
-    } catch (e) {
-      if (e is String) rethrow; // preserves 'Sign-in cancelled'
-      throw 'Google sign-in failed. Please try again.';
-    }
-  }
 
   // Sign Up
 
@@ -59,29 +11,50 @@ class AuthService {
         email: userEmail,
         password: userPassword,
       );
-    } catch (e) {}
+    } on FirebaseAuthException catch (e) {
+      throw e.message ?? 'Sign-up failed. Please try again.';
+    } catch (e) {
+      throw 'Sign-up failed. Please try again.';
+    }
   }
 
   // Login
 
   Future<void> login(String userEmail, String userPassword) async {
-    await auth.signInWithEmailAndPassword(
-      email: userEmail,
-      password: userPassword,
-    );
+    try {
+      await auth.signInWithEmailAndPassword(
+        email: userEmail,
+        password: userPassword,
+      );
+    } on FirebaseAuthException catch (e) {
+      throw e.message ?? 'Login failed. Please try again.';
+    } catch (e) {
+      throw 'Login failed. Please try again.';
+    }
   }
 
   // Anonymous
 
   Future<void> signInAnonymously() async {
-    await auth.signInAnonymously();
+    try {
+      await auth.signInAnonymously();
+    } on FirebaseAuthException catch (e) {
+      throw e.message ?? 'Guest sign-in failed. Please try again.';
+    } catch (e) {
+      throw 'Guest sign-in failed. Please try again.';
+    }
   }
-  
 
-  // forget Password
+  // Forget Password
 
   Future<void> resetPassword(String email) async {
-    await auth.sendPasswordResetEmail(email: email);
+    try {
+      await auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw e.message ?? 'Password reset failed. Please try again.';
+    } catch (e) {
+      throw 'Password reset failed. Please try again.';
+    }
   }
 
   // Logout
