@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_intro/auth/services/auth_service.dart';
 import 'package:firebase_intro/auth/veiws/forget_password.dart';
 import 'package:firebase_intro/auth/veiws/signup.dart';
@@ -5,6 +6,7 @@ import 'package:firebase_intro/auth/widgets/custom_button.dart';
 import 'package:firebase_intro/auth/widgets/custom_textform_fields.dart';
 import 'package:firebase_intro/home_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -18,6 +20,7 @@ class _LoginState extends State<Login> {
   final TextEditingController password = TextEditingController();
   final formKey = GlobalKey<FormState>();
   final AuthService authService = AuthService();
+  FirebaseAuth auth = FirebaseAuth.instance;
   bool isLoading = false;
 
   @override
@@ -26,12 +29,17 @@ class _LoginState extends State<Login> {
     password.dispose();
     super.dispose();
   }
-  bool isGoogleLoading = false;
 
-  Future<void> handleGoogleSignIn() async {
-    setState(() => isGoogleLoading = true);
+  Future<void> _handleLogin() async {
+    if (isLoading) return;
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() {
+      isLoading = true;
+    });
+
     try {
-      await authService.signInwithGoogle();
+      await authService.login(email.text, password.text);
       if (mounted) {
         Navigator.pushReplacement(
           context,
@@ -39,53 +47,58 @@ class _LoginState extends State<Login> {
         );
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.toString())));
-      }
+      print(e);
     } finally {
-      if (mounted) setState(() => isGoogleLoading = false);
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
-  Future<void> handleLogin() async {
-    if (!formKey.currentState!.validate()) return;
+  // google signin
 
-    setState(() => isLoading = true);
-
+  void continueWithGoogle() async {
+    String webClientId =
+        "1041342368541-s4duurjkk1t9t8e7i9tqbc0g8gfqcq77.apps.googleusercontent.com";
     try {
-      await authService.login(email.text.trim(), password.text.trim());
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
-      }
+      GoogleSignIn signIn = GoogleSignIn.instance;
+      await signIn.initialize(serverClientId: webClientId);
+      GoogleSignInAccount account = await signIn.authenticate();
+      GoogleSignInAuthentication googleAuth = account.authentication;
+      final credential = GoogleAuthProvider.credential(
+        idToken: googleAuth.idToken,
+      );
+      setState(() {
+        isLoading = true;
+      });
+
+      await auth.signInWithCredential(credential);
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => HomeScreen()),
+        (value) => false,
+      );
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.toString())));
-      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     } finally {
-      if (mounted) setState(() => isLoading = false);
+      setState(() {
+        isLoading = false;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Login"),
-        backgroundColor: Colors.blue,
-      ),
+      appBar: AppBar(title: const Text("Login"), backgroundColor: Colors.blue),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-            ), // Consistent screen padding
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Form(
               key: formKey,
               child: Column(
@@ -97,7 +110,7 @@ class _LoginState extends State<Login> {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 40), // Balanced top heading space
+                  const SizedBox(height: 40),
 
                   CustomTextformFields(
                     obscureText: false,
@@ -118,9 +131,7 @@ class _LoginState extends State<Login> {
                     hintText: 'Enter your email',
                     prefix: const Icon(Icons.email),
                   ),
-                  const SizedBox(
-                    height: 16,
-                  ), // Balanced space between input fields
+                  const SizedBox(height: 16),
 
                   CustomTextformFields(
                     obscureText: true,
@@ -150,9 +161,7 @@ class _LoginState extends State<Login> {
                     hintText: "Enter your password",
                     prefix: const Icon(Icons.lock_open),
                   ),
-                  const SizedBox(
-                    height: 12,
-                  ), 
+                  const SizedBox(height: 12),
 
                   GestureDetector(
                     onTap: () {
@@ -176,16 +185,14 @@ class _LoginState extends State<Login> {
                       ],
                     ),
                   ),
-                  const SizedBox(
-                    height: 24,
-                  ), // Added solid space before main button
+                  const SizedBox(height: 24),
 
                   CustomButton(
                     text: "Login",
                     isLoading: isLoading,
-                    onTap: handleLogin,
+                    onTap: _handleLogin,
                   ),
-                  const SizedBox(height: 16), // Fixed padding below button
+                  const SizedBox(height: 16),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -204,7 +211,7 @@ class _LoginState extends State<Login> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24), // Spacing before the divider line
+                  const SizedBox(height: 24),
 
                   Row(
                     children: [
@@ -212,9 +219,7 @@ class _LoginState extends State<Login> {
                         child: Divider(thickness: 1, color: Colors.grey),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                        ), // Clean padding for OR text
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           "OR",
                           style: TextStyle(
@@ -226,75 +231,56 @@ class _LoginState extends State<Login> {
                       const Expanded(
                         child: Divider(thickness: 1, color: Colors.grey),
                       ),
-
-                      
                     ],
                   ),
-
-                   SizedBox(height: 30),
+                  const SizedBox(height: 30),
 
                   TextButton(
                     onPressed: () async {
                       await authService.signInAnonymously();
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => HomeScreen(),));
+                      if (context.mounted) {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const HomeScreen(),
+                          ),
+                        );
+                      }
                     },
-                    child: Text("SignIn As Guest"),
                     style: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all(Colors.blue),
                       foregroundColor: WidgetStateProperty.all(Colors.white),
-                      shape: WidgetStateProperty.all(LinearBorder.none)
-                      
+                      shape: WidgetStateProperty.all(LinearBorder.none),
                     ),
+                    child: const Text("SignIn As Guest"),
                   ),
-
-                  SizedBox(height: 30,),
-
+                  const SizedBox(height: 30),
                   GestureDetector(
-                    onTap: isGoogleLoading ? null : handleGoogleSignIn,
+                    onTap: () {
+                      continueWithGoogle();
+                    },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
+                      padding: EdgeInsets.symmetric(
                         vertical: 14,
+                        horizontal: 16,
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.grey.shade300,
-                          width: 1.0,
-                        ),
+                      decoration: BoxDecoration(),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            "assets/icons/google.png",
+                            width: 20,
+                            height: 20,
+                          ),
+                          SizedBox(width: 10),
+                          Text("Sign in with Google"),
+                        ],
                       ),
-                      child: isGoogleLoading
-                          ? const SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  "assets/icons/google.png",
-                                  height: 24,
-                                  width: 24,
-                                ),
-                                const SizedBox(width: 12),
-                                const Text(
-                                  "Sign in with Google",
-                                  style: TextStyle(
-                                    color: Colors.black87,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ],
-                            ),
                     ),
                   ),
-                  
                 ],
               ),
-              
             ),
           ),
         ),
