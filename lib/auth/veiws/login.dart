@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_intro/auth/screens/notes_list_screen.dart';
 import 'package:firebase_intro/auth/services/auth_service.dart';
 import 'package:firebase_intro/auth/veiws/forget_password.dart';
 import 'package:firebase_intro/auth/veiws/signup.dart';
@@ -43,7 +44,7 @@ class _LoginState extends State<Login> {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          MaterialPageRoute(builder: (context) => const NotesListScreen()),
         );
       }
     } catch (e) {
@@ -242,7 +243,7 @@ class _LoginState extends State<Login> {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const HomeScreen(),
+                            builder: (context) => const NotesListScreen(),
                           ),
                         );
                       }
