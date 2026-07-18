@@ -1,11 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_intro/auth/screens/notes_list_screen.dart';
 import 'package:firebase_intro/auth/services/auth_service.dart';
 import 'package:firebase_intro/auth/veiws/forget_password.dart';
 import 'package:firebase_intro/auth/veiws/signup.dart';
 import 'package:firebase_intro/auth/widgets/custom_button.dart';
 import 'package:firebase_intro/auth/widgets/custom_textform_fields.dart';
-import 'package:firebase_intro/home_screen.dart';
+import 'package:firebase_intro/authwraper.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -44,7 +43,7 @@ class _LoginState extends State<Login> {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const NotesListScreen()),
+          MaterialPageRoute(builder: (context) => const AuthWrapper()),
         );
       }
     } catch (e) {
@@ -78,7 +77,7 @@ class _LoginState extends State<Login> {
       await auth.signInWithCredential(credential);
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => HomeScreen()),
+        MaterialPageRoute(builder: (context) => AuthWrapper()),
         (value) => false,
       );
     } catch (e) {
@@ -243,7 +242,7 @@ class _LoginState extends State<Login> {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const NotesListScreen(),
+                            builder: (context) => const AuthWrapper(),
                           ),
                         );
                       }

@@ -1,4 +1,7 @@
-import 'package:firebase_intro/auth/screens/notes_list_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_intro/admin/admin_home.dart';
+import 'package:firebase_intro/admin/seller_home.dart';
+import 'package:firebase_intro/admin/user_home.dart';
 import 'package:firebase_intro/auth/veiws/login.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -11,14 +14,10 @@ class AuthWrapper extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        // Still checking auth state
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return Scaffold(body: Center(child: CircularProgressIndicator()));
         }
 
-        // Something went wrong reading auth state
         if (snapshot.hasError) {
           return Scaffold(
             body: Center(
@@ -27,13 +26,42 @@ class AuthWrapper extends StatelessWidget {
           );
         }
 
-        // User is logged in
-        if (snapshot.hasData) {
-          return NotesListScreen();
+        if (!snapshot.hasData || snapshot.data == null) {
+          return Login();
         }
 
-        // No user — show login
-        return Login();
+        final currentUserId = snapshot.data!.uid;
+
+        return FutureBuilder<DocumentSnapshot>(
+          future: FirebaseFirestore.instance
+              .collection("users")
+              .doc(currentUserId)
+              .get(),
+          builder: (context, userSnapshot) {
+            if (userSnapshot.connectionState == ConnectionState.waiting) {
+              return Scaffold(body: Center(child: CircularProgressIndicator()));
+            }
+
+            if (userSnapshot.hasError ||
+                !userSnapshot.hasData ||
+                !userSnapshot.data!.exists) {
+              return Login();
+            }
+
+            final data = userSnapshot.data!.data() as Map<String, dynamic>?;
+            final role = data?['role'] ?? 'user';
+
+            if (role == "admin") {
+              return AdminHome();
+            } else if (role == "seller") {
+              return SellerHome();
+            } else if (role == "user") {
+              return UserHome();
+            } else {
+              return Login();
+            }
+          },
+        );
       },
     );
   }
