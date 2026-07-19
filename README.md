@@ -1,6 +1,7 @@
 # firebase_intro
 
-A new Flutter project.
+A new Flutter project.<br>
+author : husnain basheer
 
 ## Getting Started
 
