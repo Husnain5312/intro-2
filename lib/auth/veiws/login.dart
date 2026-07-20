@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_intro/admin/user_home.dart';
 import 'package:firebase_intro/auth/services/auth_service.dart';
 import 'package:firebase_intro/auth/veiws/forget_password.dart';
 import 'package:firebase_intro/auth/veiws/signup.dart';
@@ -94,7 +95,7 @@ class _LoginState extends State<Login> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Login"), backgroundColor: Colors.blue),
+      appBar: AppBar(title: const Text("Login"), backgroundColor: Colors.blue,centerTitle: true,),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -242,7 +243,7 @@ class _LoginState extends State<Login> {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const AuthWrapper(),
+                            builder: (context) => const UserHome(),
                           ),
                         );
                       }

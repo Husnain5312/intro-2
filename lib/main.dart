@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_intro/authwraper.dart';
 import 'package:firebase_intro/firebase_options.dart';
 import 'package:firebase_intro/gridveiw/gridview.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,6 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(debugShowCheckedModeBanner: false,
-     home: GridviewP());
+     home: AuthWrapper());
   }
 }

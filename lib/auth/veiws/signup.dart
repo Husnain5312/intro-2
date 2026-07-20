@@ -122,7 +122,10 @@ class _SignupState extends State<Signup> {
                     prefix: const Icon(Icons.lock_open),
                   ),
 
-                  CustomButton(text: "Sign Up", onTap:handleSignup,isLoading: isLoading, ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 30),
+                    child: CustomButton(text: "Sign Up", onTap:handleSignup,isLoading: isLoading, ),
+                  ),
 
                   const SizedBox(height: 20),
                   Row(
