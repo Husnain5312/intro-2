@@ -22,11 +22,10 @@ class AuthService {
   Future<void> signInwithGoogle() async {
     await ensureInitialized();
 
-    final GoogleSignInAccount? account = await GoogleSignIn.instance
+    final GoogleSignInAccount account = await GoogleSignIn.instance
         .authenticate();
-    if (account == null) throw 'Sign-in cancelled';
 
-    final GoogleSignInAuthentication googleAuth = await account.authentication;
+    final GoogleSignInAuthentication googleAuth = account.authentication;
 
     // Extract v7+ Authorization for accessToken
     final GoogleSignInClientAuthorization? authorization = await account
